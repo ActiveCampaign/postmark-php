@@ -129,7 +129,10 @@ abstract class PostmarkClientBase
                 case 'HEAD':
                 case 'DELETE':
                 case 'OPTIONS':
-                    $options[RequestOptions::QUERY] = $cleanParams;
+                    // Guzzle encodes bools as 1/0, which the API rejects ("Bad boolean value '1'").
+                    $options[RequestOptions::QUERY] = array_map(function ($value) {
+                        return is_bool($value) ? ($value ? 'true' : 'false') : $value;
+                    }, $cleanParams);
 
                     break;
 
