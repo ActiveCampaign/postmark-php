@@ -130,10 +130,11 @@ class PostmarkClient extends PostmarkClientBase
      */
     public function sendEmailModel(PostmarkMessage $postmarkMessage): PostmarkResponse
     {
-        $headers = $this->fixHeaders($postmarkMessage->getHeaders());
-        $postmarkMessage->setHeaders($headers);
+        // Convert the headers in a copy, so the caller can send the same model again.
+        $body = (array) $postmarkMessage;
+        $body['Headers'] = $this->fixHeaders($postmarkMessage->getHeaders());
 
-        return new PostmarkResponse((array) $this->processRestRequest('POST', '/email', (array) $postmarkMessage));
+        return new PostmarkResponse((array) $this->processRestRequest('POST', '/email', $body));
     }
 
     /**
@@ -281,10 +282,11 @@ class PostmarkClient extends PostmarkClientBase
 
     public function sendEmailWithTemplateModel(TemplatedPostmarkMessage $postmarkMessageTemplate): PostmarkResponse
     {
-        $headers = $this->fixHeaders($postmarkMessageTemplate->getHeaders());
-        $postmarkMessageTemplate->setHeaders($headers);
+        // Convert the headers in a copy, so the caller can send the same model again.
+        $body = (array) $postmarkMessageTemplate;
+        $body['Headers'] = $this->fixHeaders($postmarkMessageTemplate->getHeaders());
 
-        return new PostmarkResponse((array) $this->processRestRequest('POST', '/email/withTemplate', (array) $postmarkMessageTemplate));
+        return new PostmarkResponse((array) $this->processRestRequest('POST', '/email/withTemplate', $body));
     }
 
     /**
